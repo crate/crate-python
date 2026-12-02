@@ -85,8 +85,19 @@ def _download_and_extract(uri, directory):
         )
     )
     sys.stderr.flush()
+    base_dir = os.path.realpath(directory)
     with io.BytesIO(urlopen(uri).read()) as tmpfile:
         with tarfile.open(fileobj=tmpfile) as t:
+            for member in t.getmembers():
+                member_path = os.path.realpath(os.path.join(base_dir, member.name))
+                if not (member_path == base_dir or member_path.startswith(base_dir + os.sep)):
+                    raise ValueError(f"Unsafe tar archive member path: {member.name}")
+                if member.issym() or member.islnk():
+                    link_target = os.path.realpath(
+                        os.path.join(os.path.dirname(member_path), member.linkname)
+                    )
+                    if not (link_target == base_dir or link_target.startswith(base_dir + os.sep)):
+                        raise ValueError(f"Unsafe tar archive link target: {member.linkname}")
             t.extractall(directory)
 
 

@@ -21,7 +21,7 @@
 
 import gzip
 
-import orjson
+import meteorjson as orjson
 import pytest
 
 from crate.client._request import (

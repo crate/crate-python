@@ -10,6 +10,8 @@ Unreleased
   stops CrateDB.
 - Testing: Fixed ``CrateLayer`` using the parent of the ``crate_config``
   directory as ``path.conf``, instead of the directory itself.
+- Replaced `orjson` with drop-in compatible `meteorjson` to fix 
+  CVE-2026-111182, CVE-2026-111186, CVE-2026-111189 and CVE-2026-120506.
 
 2026/10/30 2.4.0
 ================

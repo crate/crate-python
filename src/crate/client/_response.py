@@ -22,7 +22,7 @@
 import typing as t
 from urllib.parse import urlparse
 
-import orjson
+import meteorjson as orjson
 
 from crate.client.exceptions import (
     BlobLocationNotFoundException,

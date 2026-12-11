@@ -27,7 +27,7 @@ import threading
 import typing as t
 from urllib.parse import SplitResult, urlparse
 
-import orjson
+import meteorjson as orjson
 import urllib3
 from urllib3 import connection_from_url
 from urllib3.connection import HTTPConnection

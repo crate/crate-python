@@ -24,7 +24,7 @@ import datetime as dt
 import typing as t
 from decimal import Decimal
 
-import orjson
+import meteorjson as orjson
 
 epoch_aware = dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc)
 epoch_naive = dt.datetime(1970, 1, 1)

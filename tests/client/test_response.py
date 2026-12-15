@@ -19,7 +19,7 @@
 # with Crate these terms will supersede the license and you may use the
 # software solely pursuant to the terms of the relevant commercial agreement.
 
-import orjson
+import meteorjson as orjson
 import pytest
 
 from crate.client import exceptions

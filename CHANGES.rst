@@ -2,7 +2,7 @@
 Changes for crate
 =================
 
-Unreleased
+2026/12/16 2.5.0
 ================
 - Breaking change: ``CrateLayer.start()`` now raises ``SystemError`` when CrateDB does
   not report its HTTP address. The startup timeout is raised from 30s to 90s.

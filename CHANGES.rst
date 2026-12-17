@@ -2,6 +2,12 @@
 Changes for crate
 =================
 
+Unreleased
+================
+- Fixed ``NUMERIC`` column values losing digits beyond double precision when
+  reading. They are now decoded as ``Decimal``, including ``NUMERIC`` arrays.
+  Other columns keep their ``float`` values.
+
 2026/12/16 2.5.0
 ================
 - Breaking change: ``CrateLayer.start()`` now raises ``SystemError`` when CrateDB does

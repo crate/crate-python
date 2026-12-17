@@ -2,7 +2,7 @@
 Changes for crate
 =================
 
-Unreleased
+2026/12/16 2.5.0
 ================
 - Added type codes to ``Cursor.description``: The second item of each column
   is now the raw ``col_types`` value reported by CrateDB, an integer for
@@ -14,6 +14,10 @@ Unreleased
   stops CrateDB.
 - Testing: Fixed ``CrateLayer`` using the parent of the ``crate_config``
   directory as ``path.conf``, instead of the directory itself.
+- Replaced `orjson` with drop-in compatible `meteorjson` to fix 
+  CVE-2026-111182, CVE-2026-111186, CVE-2026-111189 and CVE-2026-120506.
+- Fixed ``%%`` in a statement with named parameters (``pyformat``) reaching
+  CrateDB doubled. It is now sent as a single ``%``, as SQLAlchemy expects.
 
 2026/10/30 2.4.0
 ================

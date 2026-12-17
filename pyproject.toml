@@ -49,14 +49,14 @@ classifiers = [
         "Topic :: System :: Networking",
 ]
 dependencies = [
-    "orjson",
-    "urllib3",
+    "meteorjson>=3.13.0,<4",
+    "urllib3>=2.8.0",
     "verlib2",
 ]
 
 [dependency-groups]
 dev = [
-    "certifi",
+    "certifi>=2026.10.23",
     "coverage",
     "mypy<2.4",
     "pytest<10",
@@ -104,7 +104,7 @@ non_interactive = true
 
 
 [tool.pytest.ini_options]
-addopts = "-rA --verbosity=3 --doctest-modules"
+addopts = "-ra --verbosity=1 --durations=10 --doctest-modules"
 doctest_optionflags = "NORMALIZE_WHITESPACE ELLIPSIS"
 minversion = "2.0"
 testpaths = [
@@ -174,7 +174,7 @@ lint.per-file-ignores."tests/*" = [
     "S310", # False positive; it's a https url
     "S311", # Standard pseudo-random generators are not suitable for cryptographic purposes
 ]
-lint.per-file-ignores."src/crate/client/{connection.py,http.py}" = [
+lint.per-file-ignores."src/crate/client/{connection.py,http.py,_pool.py,_response.py}" = [
     "A004", # Import `ConnectionError` is shadowing a Python builtin
     "A005", # Import `ConnectionError` is shadowing a Python builtin
 ]

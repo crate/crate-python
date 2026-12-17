@@ -3,12 +3,31 @@ Changes for crate
 =================
 
 Unreleased
-==========
+================
 - Fixed ``NUMERIC`` column values losing digits beyond double precision when
   reading. They are now decoded as ``Decimal``, including ``NUMERIC`` arrays.
-  Other columns keep their ``float`` values. See `#826`_.
+  Other columns keep their ``float`` values.
 
-.. _#826: https://github.com/crate/crate-python/issues/826
+2026/12/16 2.5.0
+================
+- Breaking change: ``CrateLayer.start()`` now raises ``SystemError`` when CrateDB does
+  not report its HTTP address. The startup timeout is raised from 30s to 90s.
+- Breaking change: ``CrateLayer`` can be used as a context manager, which starts and
+  stops CrateDB.
+- Testing: Fixed ``CrateLayer`` using the parent of the ``crate_config``
+  directory as ``path.conf``, instead of the directory itself.
+- Replaced `orjson` with drop-in compatible `meteorjson` to fix 
+  CVE-2026-111182, CVE-2026-111186, CVE-2026-111189 and CVE-2026-120506.
+- Fixed ``%%`` in a statement with named parameters (``pyformat``) reaching
+  CrateDB doubled. It is now sent as a single ``%``, as SQLAlchemy expects.
+
+2026/10/30 2.4.0
+================
+- Breaking change: Raised the minimum ``urllib3`` version to 2.8.0. This
+  fixes CVE-2026-97687, CVE-2026-97688, and CVE-2026-97689. Support for
+  urllib3 1.x has been removed.
+- Raised the minimum ``orjson`` version to 3.11.6, that fixes
+  CVE-2025-67221: ``orjson.dumps`` crashing on deeply nested input.
 
 2026/09/17 2.3.0
 ================

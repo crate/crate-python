@@ -20,17 +20,13 @@
 # software solely pursuant to the terms of the relevant commercial agreement.
 
 
-import calendar
-import datetime as dt
-import gzip
-import heapq
-import io
 import json
 import logging
 import os
 import ssl
 import threading
 import typing as t
+from decimal import Decimal
 from urllib.parse import SplitResult, urlparse
 
 import meteorjson as orjson
@@ -48,7 +44,6 @@ from urllib3.exceptions import (
 from urllib3.util.retry import Retry
 from verlib2 import Version
 
-from crate.client.converter import DataType
 from crate.client._codec import (  # noqa: F401
     epoch_aware,
     epoch_naive,
@@ -81,6 +76,7 @@ from crate.client._response import (  # noqa: F401
     redirect_target,
     should_preserve_server,
 )
+from crate.client.converter import DataType
 from crate.client.exceptions import (
     ConnectionError,
     DigestNotFoundException,

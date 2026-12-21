@@ -58,7 +58,7 @@ dependencies = [
 dev = [
     "certifi>=2026.10.23",
     "coverage",
-    "mypy<2.5",
+    "mypy<2.6",
     "pytest<10",
     "pytz",
     "ruff<0.17",

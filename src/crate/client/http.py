@@ -160,7 +160,7 @@ class Server:
         self.pool.close()
 
 
-def _json_from_response(response):
+def _json_from_response(response, exact_numeric=False):
     try:
         data = orjson.loads(response.data)
     except ValueError as ex:
@@ -170,7 +170,9 @@ def _json_from_response(response):
                 response.data.decode("utf-8"),
             )
         ) from ex
-    return _exact_numeric_columns(data, response.data)
+    if exact_numeric:
+        return _exact_numeric_columns(data, response.data)
+    return data
 
 
 def _is_numeric_type(col_type) -> bool:
@@ -342,6 +344,7 @@ class Client(_ServerPool):
         socket_tcp_keepcnt=None,
         jwt_token=None,
         compress: t.Union[int, bool] = 8192,
+        exact_numeric: bool = False,
     ):
         if not servers:
             servers = [self.default_server]
@@ -391,6 +394,7 @@ class Client(_ServerPool):
         self.schema = schema
 
         self.compress = validate_compress(compress)
+        self.exact_numeric = bool(exact_numeric)
 
         self.path = sql_path(error_trace, self.SQL_PATH)
 
@@ -547,7 +551,7 @@ class Client(_ServerPool):
         response = self._request(method, path, data=data, headers=headers)
         _raise_for_status(response)
         if len(response.data) > 0:
-            return _json_from_response(response)
+            return _json_from_response(response, self.exact_numeric)
         return response.data
 
     def __repr__(self):

@@ -2,6 +2,14 @@
 Changes for crate
 =================
 
+Unreleased
+================
+- Added the ``exact_numeric`` option to ``connect()``. When ``True``,
+  ``NUMERIC`` column values (including ``NUMERIC`` arrays) are decoded as
+  ``Decimal`` with every digit CrateDB sends, instead of losing digits beyond
+  double precision as ``float``. It defaults to ``False``, so existing code
+  keeps receiving ``float`` values. Other columns are never changed.
+
 2026/12/16 2.5.0
 ================
 - Added type codes to ``Cursor.description``: The second item of each column

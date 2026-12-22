@@ -64,6 +64,15 @@ __ https://docs.python.org/3/library/stdtypes.html#dict
 __ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#array
 __ https://docs.python.org/3/library/stdtypes.html#list
 
+.. NOTE::
+
+    By default, ``numeric`` values are returned as ``float``, which loses
+    digits beyond double precision. Pass ``exact_numeric=True`` to
+    ``connect()`` to get `Decimal`_ values with every digit CrateDB sends,
+    including ``numeric`` arrays. Other numeric types use the mapping above.
+
+.. _Decimal: https://docs.python.org/3/library/decimal.html
+
 When writing to CrateDB, the following conversions take place:
 
 ============= ====================================

@@ -27,6 +27,7 @@ import random
 import socket
 import time
 from base64 import b64decode
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler
 from threading import Event, Thread
 from unittest.mock import MagicMock, patch
@@ -171,7 +172,10 @@ def test_redirect_handling():
     gets added to the server pool.
     """
     with patch(
-        REQUEST_PATH, return_value=fake_redirect("http://localhost:4201/_blobs/blobs/fake_digest")
+        REQUEST_PATH,
+        return_value=fake_redirect(
+            "http://localhost:4201/_blobs/blobs/fake_digest"
+        ),
     ):
         client = Client(servers="localhost:4200")
 
@@ -201,12 +205,15 @@ def test_redirect_handling():
     assert conn_kw == {"socket_options": _get_socket_opts(keepalive=True)}
 
 
-@pytest.mark.parametrize("method,args,success_status", [
-    ("blob_exists", ("blobs", "fake_digest"), 200),
-    ("blob_put",    ("blobs", "fake_digest", b"data"), 201),
-    ("blob_del",    ("blobs", "fake_digest"), 204),
-    ("blob_get",    ("blobs", "fake_digest"), 200),
-])
+@pytest.mark.parametrize(
+    "method,args,success_status",
+    [
+        ("blob_exists", ("blobs", "fake_digest"), 200),
+        ("blob_put", ("blobs", "fake_digest", b"data"), 201),
+        ("blob_del", ("blobs", "fake_digest"), 204),
+        ("blob_get", ("blobs", "fake_digest"), 200),
+    ],
+)
 def test_redirect_blob_preserves_basic_auth(method, args, success_status):
     """
     Verify Basic HTTP auth credentials are forwarded when following blob
@@ -796,6 +803,7 @@ def test_credentials_and_token(serve_http):
             "Either JWT tokens are accepted, or user credentials, but not both"
         )
 
+
 def test_compress_accept_encoding_always_sent():
     """Accept-Encoding is sent even when compression is disabled."""
     captured = {}
@@ -875,3 +883,67 @@ def test_compress_default():
         Client(servers="localhost:4200").sql("SELECT 1")
     assert captured["headers"].get("Accept-Encoding") == "gzip, deflate"
     assert "Content-Encoding" not in captured["headers"]
+
+
+NUMERIC_BODY = (
+    b'{"cols":["n","d","na","t"],"col_types":[22,6,[100,22],4],'
+    b'"rows":[[12345678901234567890.123456789012345678,0.1,[1.5,2,null],"x"],'
+    b'[null,1.0E300,null,"y"],[7,2,[],"z"]],"rowcount":3,"duration":1.0}'
+)
+
+
+def test_numeric_columns_decode_without_precision_loss():
+    """
+    With `exact_numeric=True`, NUMERIC values keep every digit; other columns
+    keep their float values.
+    """
+    response = fake_response(200)
+    response.data = NUMERIC_BODY
+    with patch(REQUEST_PATH, return_value=response):
+        client = Client(servers="localhost:4200", exact_numeric=True)
+        rows = client.sql("SELECT n, d, na, t FROM t")["rows"]
+    assert rows[0] == [
+        Decimal("12345678901234567890.123456789012345678"),
+        0.1,
+        [Decimal("1.5"), Decimal(2), None],
+        "x",
+    ]
+    assert type(rows[0][0]) is Decimal
+    assert type(rows[0][1]) is float
+    assert rows[1] == [None, 1.0e300, None, "y"]
+    assert type(rows[1][1]) is float
+    assert rows[2] == [Decimal(7), 2, [], "z"]
+    assert type(rows[2][0]) is Decimal
+    assert type(rows[2][1]) is int
+
+
+def test_numeric_columns_are_float_by_default():
+    """
+    Without the opt-in, NUMERIC columns decode as before, so existing code
+    does not receive `Decimal` values.
+    """
+    response = fake_response(200)
+    response.data = NUMERIC_BODY
+    with patch(REQUEST_PATH, return_value=response):
+        rows = Client(servers="localhost:4200").sql("SELECT n FROM t")["rows"]
+    assert type(rows[0][0]) is float
+    assert rows[0][0] == 1.2345678901234567e19
+    assert type(rows[2][0]) is int
+
+
+def test_connection_passes_exact_numeric_to_client():
+    with patch("crate.client.connection.Client") as client_cls:
+        client_cls.return_value.server_infos.return_value = ("h", "5.10.0", "x")
+        connect("localhost:4200", exact_numeric=True)
+    assert client_cls.call_args.kwargs["exact_numeric"] is True
+
+
+def test_responses_without_numeric_columns_unchanged():
+    response = fake_response(200)
+    response.data = b'{"cols":["d"],"col_types":[6],"rows":[[0.5]]}'
+    with patch(REQUEST_PATH, return_value=response):
+        result = Client(servers="localhost:4200", exact_numeric=True).sql(
+            "SELECT d FROM t"
+        )
+    assert result["rows"] == [[0.5]]
+    assert type(result["rows"][0][0]) is float

@@ -29,6 +29,7 @@ import time
 from base64 import b64decode
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler
+from pathlib import Path
 from threading import Event, Thread
 from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlparse
@@ -947,3 +948,36 @@ def test_responses_without_numeric_columns_unchanged():
         )
     assert result["rows"] == [[0.5]]
     assert type(result["rows"][0][0]) is float
+
+
+def test_numeric_inside_object_column_stays_float():
+    """
+    Only NUMERIC columns (and arrays of them) are decoded as `Decimal`;
+    numeric values inside an OBJECT column keep their `float` value, as
+    documented in `docs/data-types.rst`.
+    """
+    response = fake_response(200)
+    response.data = (
+        b'{"cols":["o","n"],"col_types":[12,22],'
+        b'"rows":[[{"x":1.5},2.5]],"rowcount":1}'
+    )
+    with patch(REQUEST_PATH, return_value=response):
+        rows = Client(servers="localhost:4200", exact_numeric=True).sql(
+            "SELECT o, n FROM t"
+        )["rows"]
+    assert type(rows[0][0]["x"]) is float
+    assert rows[0][1] == Decimal("2.5")
+
+
+def test_data_types_doc_lists_numeric_and_exact_numeric():
+    """
+    The type mapping table documents `numeric`, the `exact_numeric` option,
+    the OBJECT caveat and the slower decoding.
+    """
+    doc = (Path(__file__).parents[2] / "docs" / "data-types.rst").read_text()
+    table = doc.split("In general, types are mapped as follows:")[1]
+    table = table.split("\n\n__ ")[0]
+    assert "`numeric`__" in table
+    assert "exact_numeric=True" in doc
+    assert "inside an ``object`` column" in doc
+    assert "Decoding is slower" in doc

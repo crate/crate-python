@@ -188,7 +188,7 @@ def _is_numeric_type(col_type) -> bool:
 def _to_decimal(value):
     if isinstance(value, list):
         return [_to_decimal(item) for item in value]
-    if isinstance(value, (int, Decimal)) and not isinstance(value, bool):
+    if isinstance(value, (int, Decimal)):
         return Decimal(value)
     return value
 

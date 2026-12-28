@@ -53,6 +53,7 @@ class Connection:
         time_zone=None,
         jwt_token=None,
         compress: Union[int, bool] = 8192,
+        exact_numeric: bool = False,
     ):
         """
         :param servers:
@@ -139,6 +140,11 @@ class Connection:
             ``False`` disables compression entirely.
             ``True`` compresses every request regardless of size.
             An integer compresses only when the payload exceeds that many bytes.
+        :param exact_numeric:
+            (optional, defaults to ``False``)
+            If ``True``, ``NUMERIC`` columns (and arrays of them) are returned
+            as ``Decimal`` with every digit CrateDB sends, instead of ``float``.
+            Other columns are unchanged.
         """  # noqa: E501
 
         self._converter = converter
@@ -167,6 +173,7 @@ class Connection:
                 socket_tcp_keepcnt=socket_tcp_keepcnt,
                 jwt_token=jwt_token,
                 compress=compress,
+                exact_numeric=exact_numeric,
             )
         self.lowest_server_version = self._lowest_server_version()
         self._closed = False

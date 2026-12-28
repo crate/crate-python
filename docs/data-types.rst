@@ -21,23 +21,23 @@ This section documents data types for the CrateDB :ref:`Database API client
 
 In general, types are mapped as follows:
 
-============= ===========
+============= ===============================
 CrateDB       Python
-============= ===========
+============= ===============================
 `boolean`__   `boolean`__
 `string`__    `str`__
 `int`__       `int`__
 `long`__      `int`__
 `short`__     `int`__
 `double`__    `float`__
-
 `float`__     `float`__
+`numeric`__   `float`__, or `Decimal`__ [#]_
 `byte`__      `int`__
 `geo_point`__ `list`__
 `geo_shape`__ `dict`__
 `object`__    `dict`__
 `array`__     `list`__
-============= ===========
+============= ===============================
 
 __ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#boolean
 __ https://docs.python.org/3/library/stdtypes.html#boolean-type-bool
@@ -54,6 +54,9 @@ __ https://docs.python.org/3/library/functions.html#float
 __ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#numeric-data
 __ https://docs.python.org/3/library/functions.html#float
 __ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#numeric-data
+__ https://docs.python.org/3/library/functions.html#float
+__ https://docs.python.org/3/library/decimal.html
+__ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#numeric-data
 __ https://docs.python.org/3/library/functions.html#int
 __ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#geo-point
 __ https://docs.python.org/3/library/stdtypes.html#list
@@ -63,6 +66,13 @@ __ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#o
 __ https://docs.python.org/3/library/stdtypes.html#dict
 __ https://crate.io/docs/crate/reference/en/latest/general/ddl/data-types.html#array
 __ https://docs.python.org/3/library/stdtypes.html#list
+
+.. [#] ``numeric`` values are returned as ``float`` by default, which loses
+   digits beyond double precision. Pass ``exact_numeric=True`` to ``connect()``
+   to get ``Decimal`` values with every digit CrateDB sends, for ``numeric``
+   columns and arrays of them. Numeric values inside an ``object`` column are
+   still returned as ``float``. Decoding is slower for results that contain a
+   ``numeric`` column, because the response is parsed a second time.
 
 When writing to CrateDB, the following conversions take place:
 

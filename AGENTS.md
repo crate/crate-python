@@ -3,10 +3,11 @@
 `AGENTS.md` is the canonical instruction file for AI agents in this repository.
 If another agent-facing file disagrees with it, this file wins.
 
-The first part is shared by all CrateDB repositories and kept identical across
-them. The second part is specific to this repository.
+The first part is shared by the CrateDB ecosystem repositories that adopt it
+and kept identical across them. The second part is specific to this repository.
 
-<!-- BEGIN SHARED v1: identical across CrateDB repositories.
+<!-- BEGIN SHARED v1: identical across the CrateDB ecosystem repositories
+     that adopt it.
      Edit the canonical copy and re-sync; do not edit here. -->
 
 ## Rules
@@ -14,9 +15,6 @@ them. The second part is specific to this repository.
 AI-written code is allowed. The person you work with is fully responsible
 for every line and must be able to explain it without you. The policy for
 people is in the AI Usage Policy of CONTRIBUTING.
-
-If `AGENTS.local.md` exists at the repository root, read it. It holds the
-person's own git-ignored instructions and takes precedence over this file.
 
 - Never post text for people: no `gh pr create`, `gh pr comment`,
   `gh pr review`, `gh issue create`, `gh issue comment` or similar. People
@@ -138,18 +136,9 @@ DB API driver that talks to CrateDB over HTTP. It supports Python 3.10 and
 later, and PyPy. `sqlalchemy-cratedb` and other packages build on it, so
 behavior changes reach them too.
 
-- `src/crate/client/`: the driver. `connection.py` and `cursor.py` hold the
-  DB API surface, `http.py` the transport, `converter.py` result type
-  conversion, `blob.py` the BLOB API. The IO-free parts of the transport
-  live in `_request.py`, `_response.py`, `_codec.py`, `_options.py` and
-  `_pool.py` (server selection).
-- `src/crate/testing/`: `CrateLayer`, which starts a CrateDB node. Other
-  projects, including CrateDB's own tests, use it.
-- `tests/client/`: unit tests. `tests/testing/`: `CrateLayer` tests.
-- `docs/`: user documentation in reStructuredText. `docs/by-example/` holds
-  doctests that run as part of the test suite.
-
 Everything importable from `crate.client` and `crate.testing` is public API.
+Other projects, including CrateDB's own tests, use `CrateLayer` from
+`crate.testing`.
 
 ## Facts models get wrong
 
@@ -228,6 +217,6 @@ self.server_version = cursor.server_version()
 
 Load these as needed:
 
-- [CONTRIBUTING.rst](CONTRIBUTING.rst), which points to the CrateDB
-  contribution guide and its AI Usage Policy
+- [CONTRIBUTING.rst](CONTRIBUTING.rst): the AI Usage Policy of this
+  repository and a link to the CrateDB contribution guide
 - [DEVELOP.rst](DEVELOP.rst): setup, tests, releases, docs

@@ -61,7 +61,8 @@ Write for a reader who never saw your conversation.
   repeat the signature. Private helpers usually have none.
 - No commented-out code, no banner comments, no TODO without an issue
   link.
-- Change docs only where behavior changed. Do not add overviews,
+- When behavior changes, search the docs for text describing the old
+  behavior and update it. Leave other docs alone. Do not add overviews,
   tutorials, plans, notes or summary files.
 - Plain ASCII: no em or en dashes, smart quotes, arrows or emoji.
 
@@ -131,92 +132,13 @@ not post them.
 
 ## About crate-python
 
-The CrateDB Python client: a [PEP 249](https://peps.python.org/pep-0249/)
-DB API driver that talks to CrateDB over HTTP. It supports Python 3.10 and
-later, and PyPy. `sqlalchemy-cratedb` and other packages build on it, so
-behavior changes reach them too.
+Before setting up, testing or changing code, read [DEVELOP.rst](DEVELOP.rst).
+It is the only copy of the commands and conventions. If it is wrong, fix it
+there, not here.
 
-Everything importable from `crate.client` and `crate.testing` is public API.
-Other projects, including CrateDB's own tests, use `CrateLayer` from
-`crate.testing`.
-
-## Facts models get wrong
-
+- Everything importable from `crate.client` and `crate.testing` is public
+  API.
 - The SQLAlchemy dialect is not in this package. It moved to
-  `sqlalchemy-cratedb` in 1.0; `crate.client.sqlalchemy` no longer exists.
+  `sqlalchemy-cratedb`; `crate.client.sqlalchemy` no longer exists.
 - The driver uses HTTP, not the PostgreSQL wire protocol. Code and advice
   for `psycopg` or `asyncpg` do not apply here.
-
-## Setup and commands
-
-```shell
-uv venv .venv && source .venv/bin/activate
-uv pip install --group dev --group docs -e .
-
-python -m pytest tests/client    # unit tests, no server, a few seconds
-python -m pytest                 # everything, starts CrateDB
-ruff check .
-mypy
-./bin/sphinx                     # docs, output in out/html
-```
-
-CI runs `ruff check .`, `mypy` and `pytest`. Run all three before handing
-work back.
-
-Run `ruff format` only on files you create or change. Running it on the
-whole repository reformats unrelated test files and buries the real change.
-
-## Tests here
-
-- `tests/client/` is fully mocked. Use the `mocked_connection` and
-  `serve_http` fixtures from `tests/conftest.py`.
-- Behavior against a real CrateDB is covered by the doctests in
-  `docs/by-example/`, which `tests/test_docs.py` runs on the `doctest_node`
-  fixture. If your change affects behavior shown there, update the doctest.
-- The first full run downloads a CrateDB release into `parts/crate` and
-  needs network access. The version is set in `URL_TMPL` in
-  `tests/conftest.py`.
-- For a quick check against another CrateDB version:
-  `docker run --rm -p 4200:4200 crate:latest -Cdiscovery.type=single-node`
-
-## Conventions
-
-- Line length is 80.
-- New files start with the Apache license header, copied from a neighbor.
-- Public API docstrings use a summary line and Sphinx fields
-  (`:param name:`, `:return:`), as in `BlobContainer.put` in
-  `src/crate/client/blob.py`.
-- Changelog: add the entry to `CHANGES.rst` under `Unreleased` at the top.
-  Add that heading if the last release removed it. Use double backticks for
-  code, and start breaking changes with `Breaking change:`.
-- Commit subjects look like `Fix ...` or `Add ...`. Dependency updates use
-  `Chore(deps): ...`.
-
-## Examples
-
-```python
-# BAD (restates the code)
-# Fetch the server version and store it on the connection
-self.server_version = cursor.server_version()
-
-# GOOD (self-explanatory, no comment)
-self.server_version = cursor.server_version()
-```
-
-```python
-# BAD (refers to the task)
-# Reset the pool before retrying. This fixes the stale
-# connection problem you mentioned.
-
-# GOOD (explains a server quirk to any reader)
-# 502, 503, 504 and 509 mean this node cannot serve requests right
-# now. Drop it for a while and try the next server.
-```
-
-## Resources
-
-Load these as needed:
-
-- [CONTRIBUTING.rst](CONTRIBUTING.rst): the AI Usage Policy of this
-  repository and a link to the CrateDB contribution guide
-- [DEVELOP.rst](DEVELOP.rst): setup, tests, releases, docs
